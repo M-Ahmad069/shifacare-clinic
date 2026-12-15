@@ -158,7 +158,7 @@ textarea.field { padding: .7rem .9rem; line-height: 1.5rem; }
 .play { animation: play 520ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
 .float { animation: float 6s var(--ease-in-out) infinite; }
 /* Headline: each line slides up out of its own mask. */
-.mask { display: block; overflow: clip; padding: 0 .1em .24em; margin: 0 -.1em -.24em; }
+.mask { display: block; overflow: clip; padding: 0 .1em .42em; margin: 0 -.1em -.42em; }
 .mask > span { display: inline-block; animation: reveal 900ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
 .cycle { display: inline-grid; }
 .cycle > * { grid-area: 1 / 1; animation: 10s var(--ease-in-out) 2.6s infinite both; }
