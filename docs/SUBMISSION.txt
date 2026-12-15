@@ -1,0 +1,7 @@
+Team ID: <fill in>
+Team name: Elaviqo
+University: COMSATS University Islamabad, Vehari Campus
+Members: Muhammad Ahmad (team lead), Nibras
+Live demo link: https://shifacare-clinic-flax.vercel.app
+Demo video link: <fill in - Google Drive, Anyone with the link: Viewer>
+GitHub repository: https://github.com/M-Ahmad069/shifacare-clinic

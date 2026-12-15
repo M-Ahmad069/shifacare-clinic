@@ -8,7 +8,7 @@ changes anything after the patient presses **Confirm**. Reception sees every app
 - **Live demo:** https://shifacare-clinic-flax.vercel.app
 - **Demo video:** _TBD_
 - **Team:** Elaviqo — Muhammad Ahmad (team lead), Nibras · COMSATS University Islamabad, Vehari Campus · Infinity Hack '26
-- **Demo guide / how it works (for judges):** [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
+- **Demo guide / how it works (for judges):** [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) · **Slides:** [docs/ShifaCare-Elaviqo.pptx](docs/ShifaCare-Elaviqo.pptx)
 
 ## Demo logins (password for all: `Demo123!`)
 
