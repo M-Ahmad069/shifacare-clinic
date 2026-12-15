@@ -8,10 +8,11 @@ import { LoginForm } from './LoginForm';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
-async function Gate() {
+/** Sends an already signed-in user to their home; renders nothing, so the form never shifts layout. */
+async function RedirectIfSignedIn() {
   const s = await getSession();
   if (s) redirect(homeFor(s.role));
-  return <LoginForm />;
+  return null;
 }
 
 const icon = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
@@ -35,7 +36,7 @@ const FEATURES = [
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6">
       <div className="grid flex-1 items-center gap-8 py-7 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:py-12">
         <section className="stagger">
           <div style={{ '--i': 0 } as React.CSSProperties}><Logo variant="full" size={40} /></div>
@@ -58,10 +59,11 @@ export default function LoginPage() {
           </ul>
         </section>
         <div className="rise" style={{ animationDelay: '120ms' }}>
-          <Suspense fallback={null}><Gate /></Suspense>
+          <Suspense fallback={null}><RedirectIfSignedIn /></Suspense>
+          <LoginForm />
         </div>
       </div>
       <footer className="border-t border-line py-5"><Credit /></footer>
-    </div>
+    </main>
   );
 }

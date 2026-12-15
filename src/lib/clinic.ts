@@ -234,7 +234,10 @@ async function setCardStatus(tx: Tx, userId: number, pendingId: string, status: 
 }
 
 /** Confirm button. Re-validates and writes atomically. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function confirmPending(session: Session, pendingId: string): Promise<{ ok: true; message: string; appointments: Appointment[] } | Problem> {
+  if (!UUID.test(pendingId)) return problem('NOT_FOUND', 'That request was not found.');
   try {
     const message = await sql.begin(async (trx) => {
       const tx = trx as unknown as Tx;
@@ -312,6 +315,7 @@ async function markFailed(session: Session, pendingId: string, p: Problem) {
 
 /** Cancel / "No" button. Nothing is changed. */
 export async function declinePending(session: Session, pendingId: string) {
+  if (!UUID.test(pendingId)) return { ok: true as const, message: 'No problem, nothing has been changed.' };
   const r = await sql`update clinic.pending_actions set status = 'CANCELLED'
     where id = ${pendingId} and user_id = ${session.uid} and status = 'PENDING' returning id`;
   if (r.length) {

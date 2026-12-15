@@ -55,7 +55,8 @@ const slotCard = (doctor: Doctor | null, slots: Slot[]): Card | null =>
 const spread = (s: Slot[], n = 6) => (s.length <= n ? s : Array.from({ length: n }, (_, i) => s[Math.round((i * (s.length - 1)) / (n - 1))]));
 
 function makeTools(session: Session, emit: Emit, out: { card: Card | null }) {
-  const status = (text: string) => emit({ type: 'status', text });
+  let last = '';
+  const status = (text: string) => { if (text !== last) emit({ type: 'status', text: (last = text) }); };
   const slim = (s: Slot[]) => s.map((x) => ({ date: x.date, time: x.time, label: x.label }));
   const problemJson = (p: Problem) => ({ ok: false, code: p.code, message: p.message, alternatives: slim(p.alternatives) });
 
@@ -157,6 +158,14 @@ const cardText = (c: Card) =>
     ? `[note: confirmation card ${c.oldLabel ? `move from ${c.oldLabel} to ${c.newLabel}` : c.newLabel ? `book ${c.doctorName} ${c.newLabel}` : c.question}; status ${c.status}]`
     : `[note: slot buttons shown for ${c.doctorName}: ${c.slots.map((s) => `${formatShort(s.date, s.time)} (${s.date} ${s.time})`).join('; ')}]`;
 
+/** The reply under a confirmation card, in the patient's language. */
+function confirmText(c: Extract<Card, { kind: 'confirm' }>, urdu: boolean) {
+  if (!urdu) return c.question;
+  if (c.action === 'reschedule') return `${c.newLabel} khali hai. Kya aap apni ${c.doctorName} wali appointment ${c.oldLabel} se ${c.newLabel} par shift karna chahte hain? Neeche Confirm dabayein ya "haan" likhein.`;
+  if (c.action === 'cancel') return `Kya aap ${c.doctorName} ke saath ${c.oldLabel} wali appointment cancel karna chahte hain? Neeche Confirm dabayein ya "haan" likhein.`;
+  return `${c.doctorName} ke saath ${c.newLabel} khali hai. Kya yeh appointment book kar doon? Neeche Confirm dabayein ya "haan" likhein.`;
+}
+
 /** Removes echoed notes, button labels and markdown from the model's reply. */
 export const cleanReply = (t: string) =>
   t.replace(/\[(note|slot suggestions|confirmation card)[^\]]*\]/gi, '')
@@ -188,23 +197,25 @@ async function runAgent(session: Session, text: string, emit: Emit): Promise<{ t
   let lastErr: unknown;
   for (const model of getModels()) {
     const out: { card: Card | null } = { card: null };
-    // Once a confirmation card exists the reply is fully determined, so English replies skip the extra model step
-    // (faster, and keeps well inside free-tier token limits). Roman Urdu still gets a model-written reply.
-    const cardReady = () => !urdu && out.card?.kind === 'confirm';
+    // Once a confirmation card exists the reply is fully determined, so we stop the model and write it ourselves
+    // (faster, never fails at the last step, and keeps well inside free-tier token limits).
+    const cardReady = () => out.card?.kind === 'confirm';
     try {
       const r = await generateText({
         model, instructions, messages, tools: makeTools(session, emit, out), temperature: 0.2,
         stopWhen: [isStepCount(5), cardReady],
         maxRetries: 0, // on a rate limit, go straight to the fallback provider instead of waiting
-        providerOptions: { 'clinic-ai': { reasoningEffort: process.env.AI_REASONING_EFFORT || 'low' } }, // Gemini: less hidden thinking = faster
+        providerOptions: { clinicAi: { reasoningEffort: process.env.AI_REASONING_EFFORT || 'low' } }, // Gemini: less hidden thinking = faster
       });
-      if (cardReady() && out.card?.kind === 'confirm') return { text: out.card.question, card: out.card };
+      if (out.card?.kind === 'confirm') return { text: confirmText(out.card, urdu), card: out.card };
       const reply = cleanReply(r.text);
       if (!reply) throw new Error('empty model reply');
       return { text: reply, card: out.card };
     } catch (e) {
       lastErr = e;
       console.error('[chat] model failed:', e instanceof Error ? e.message : e);
+      // The proposal was already validated and stored before the provider failed: still show it.
+      if (out.card?.kind === 'confirm') return { text: confirmText(out.card, urdu), card: out.card };
     }
   }
   throw lastErr;

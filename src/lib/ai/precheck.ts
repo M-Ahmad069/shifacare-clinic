@@ -26,9 +26,20 @@ export const EMERGENCY_REPLY =
 const YES = new Set(['yes', 'yes please', 'yes confirm', 'confirm', 'confirmed', 'y', 'yeah', 'yep', 'yup', 'sure', 'ok', 'okay', 'ok please', 'okay please', 'go ahead', 'do it', 'please do', 'haan', 'han', 'haan ji', 'ji', 'ji haan', 'ji han', 'jee', 'theek hai', 'thik hai', 'theek', 'kar do', 'kardo', 'book it', 'confirm it', 'yes do it']);
 const NO = new Set(['no', 'no thanks', 'no thank you', 'nope', 'nah', 'no leave it', 'leave it', 'cancel', 'never mind', 'nevermind', 'dont', "don't", 'nahi', 'nahin', 'nhi', 'na', 'nahi ji', 'rehne do', 'rehny do', 'rahne do', 'mat karo', 'mat kro', 'chor do', 'chorr do', 'no leave it']);
 
+const YES_WORDS = new Set(['yes', 'y', 'yeah', 'yep', 'yup', 'sure', 'ok', 'okay', 'please', 'confirm', 'confirmed', 'go', 'ahead', 'do', 'it', 'book', 'haan', 'han', 'ji', 'jee', 'theek', 'thik', 'hai', 'kar', 'kardo', 'karo', 'great', 'perfect', 'fine', 'thanks', 'thank', 'you']);
+const STRONG_YES = new Set(['yes', 'yeah', 'yep', 'yup', 'sure', 'ok', 'okay', 'confirm', 'confirmed', 'haan', 'han', 'ji', 'jee', 'theek', 'thik', 'kardo']);
+const NO_WORDS = new Set(['no', 'nope', 'nah', 'na', 'nahi', 'nahin', 'nhi', 'not', 'dont', "don't", 'leave', 'it', 'cancel', 'never', 'mind', 'nevermind', 'rehne', 'rehny', 'rahne', 'do', 'mat', 'karo', 'kro', 'chor', 'chorr', 'thanks', 'thank', 'you', 'ji', 'please', 'abhi', 'bas', 'stop']);
+const STRONG_NO = new Set(['no', 'nope', 'nah', 'nahi', 'nahin', 'nhi', 'rehne', 'rehny', 'rahne', 'mat', 'chor', 'chorr', 'leave', 'dont', "don't", 'nevermind']);
+
 export function yesNo(text: string): 'yes' | 'no' | null {
   const t = text.toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
-  return YES.has(t) ? 'yes' : NO.has(t) ? 'no' : null;
+  if (YES.has(t)) return 'yes';
+  if (NO.has(t)) return 'no';
+  const w = t.split(' ');
+  if (!w[0] || w.length > 5) return null;
+  if (w.some((x) => STRONG_NO.has(x)) && w.every((x) => NO_WORDS.has(x))) return 'no';
+  if (w.some((x) => STRONG_YES.has(x)) && w.every((x) => YES_WORDS.has(x))) return 'yes';
+  return null;
 }
 
 // Roman Urdu detector: two or more common Urdu words written in Latin letters.

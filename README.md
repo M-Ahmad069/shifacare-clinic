@@ -82,7 +82,7 @@ npx tsx --env-file=.env.local scripts/urdu-eval.mts  # Roman Urdu scenarios
 | `CLINIC_TODAY`, `CLINIC_TIME` | Fixed clinic date/time (`2026-12-15`, `09:00`) |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway key (only used when no `AI_API_KEY` is set) |
 | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | Primary provider (live: Groq `openai/gpt-oss-120b`) |
-| `AI_FALLBACK_*`, `AI_FALLBACK2_*`, `AI_FALLBACK3_*` | Fallback chain (`_BASE_URL`, `_API_KEY`, `_MODEL`), tried instantly on an error or rate limit (live: Gemini `gemini-3.5-flash`, then `gemini-3.5-flash-lite`) |
+| `AI_FALLBACK_*` … `AI_FALLBACK6_*` | Fallback chain (`_BASE_URL`, `_API_KEY`, `_MODEL`), tried instantly on an error or rate limit (live: Gemini `gemini-3.5-flash` → `gemini-3-flash-preview` → `gemini-3.5-flash-lite`) |
 | `AI_REASONING_EFFORT` | Reasoning effort sent to OpenAI-compatible providers (default `low`) |
 
 ## Known limitations
@@ -90,4 +90,6 @@ npx tsx --env-file=.env.local scripts/urdu-eval.mts  # Roman Urdu scenarios
 - The clinic date is fixed for the demo; there is no real clock.
 - One open proposal per patient: a new proposal replaces the previous unconfirmed one.
 - No public holidays calendar (only weekends are closed).
-- Free AI tiers have small rate limits; if the AI provider fails the chat shows a clear error and nothing is changed.
+- Free AI tiers have small daily quotas (Groq ~100 requests/day per key); the app fails over instantly through the provider chain, and if every provider fails the chat shows a clear error and nothing is changed.
+- Sessions are stateless signed cookies (7 days); logout clears the cookie but does not revoke a copied token.
+- QA report: [qa/REPORT.md](qa/REPORT.md).

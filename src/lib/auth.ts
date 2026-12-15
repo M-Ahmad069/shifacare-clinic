@@ -5,7 +5,11 @@ import { sql } from './db';
 import type { Role, Session } from './types';
 
 const COOKIE = 'shifacare_session';
-const secret = () => new TextEncoder().encode(process.env.SESSION_SECRET || 'dev-only-secret-change-me-in-production-please');
+const secret = () => {
+  const s = process.env.SESSION_SECRET;
+  if (!s && process.env.NODE_ENV === 'production') throw new Error('SESSION_SECRET is not set');
+  return new TextEncoder().encode(s || 'dev-only-secret-change-me-in-production-please');
+};
 
 export async function login(email: string, password: string): Promise<Session | null> {
   const [u] = await sql<{ id: number; email: string; name: string; role: Role; doctorId: number | null; hash: string }[]>`
