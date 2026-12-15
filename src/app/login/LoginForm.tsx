@@ -1,5 +1,4 @@
 'use client';
-import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Spinner } from '@/components/ChatCards';
 
@@ -12,7 +11,6 @@ const DEMO = [
 const DOMAIN = '@shifacare.example';
 
 export function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -29,8 +27,7 @@ export function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || 'Sign in failed.');
-      router.replace(data.redirect);
-      router.refresh();
+      window.location.replace(data.redirect); // full load: fresh server render with the new session cookie
     } catch (err) {
       setError(err instanceof TypeError ? 'Could not reach the server. Check your connection and try again.' : (err as Error).message);
       setBusy(false);

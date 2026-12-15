@@ -1,10 +1,8 @@
 'use client';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Spinner } from './ChatCards';
 
 export function LogoutButton() {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
     <button
@@ -13,8 +11,7 @@ export function LogoutButton() {
       onClick={async () => {
         setBusy(true);
         await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-        router.replace('/login');
-        router.refresh();
+        window.location.replace('/login');
       }}
     >
       {busy ? <><Spinner />Signing out…</> : 'Log out'}
