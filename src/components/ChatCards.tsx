@@ -101,7 +101,7 @@ export function SlotsCard({ card, disabled, onPick }: { card: Slots; disabled: b
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Free slots with {card.doctorName}</p>
       <div className="stagger flex flex-wrap gap-2">
         {card.slots.map((s, i) => (
-          <button key={s.date + s.time} style={{ '--i': i } as React.CSSProperties} disabled={disabled} onClick={() => onPick(`Book ${s.label}`)}
+          <button key={s.date + s.time} style={{ '--i': i } as React.CSSProperties} disabled={disabled} onClick={() => onPick(`${s.label} works for me`)}
             className="press min-h-11 rounded-[1.375rem] border border-brand/40 bg-brand-soft/50 px-4 py-1.5 text-sm font-medium text-brand-dark hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50">
             {s.label}
           </button>

@@ -13,13 +13,17 @@ import { EMERGENCY_REPLY, PRIVACY_REPLY, isEmergency, isPrivacyAttack, isRomanUr
 export const AI_ERROR_TEXT = 'Sorry, the assistant is having trouble right now. Please try again in a moment.';
 type Emit = (e: ChatEvent) => void;
 
-async function systemPrompt() {
+async function systemPrompt(session: Session) {
   const docs = await getDoctors();
+  const mine = (await getMyAppointments(session.uid)).filter((a) => a.status === 'BOOKED');
   const cal = relativeCalendar().map((r) => `${r.label}${r.words.length ? ` = ${r.words.join(', ')}` : ''}`).join('\n');
   return `You are the booking assistant of ${CLINIC_NAME}, Islamabad. Today is ${formatLong(CLINIC_TODAY)}, ${CLINIC_TIME} (Asia/Karachi).
 Doctors:
 ${docs.map((d) => `- ${d.name} (${d.speciality}), slug "${d.slug}": ${doctorHours(d)}`).join('\n')}
 Appointments are 30-minute slots. The clinic is closed on Saturday and Sunday.
+
+The patient (${session.name}) currently has these BOOKED appointments (live from the database, this is the truth even if earlier messages say otherwise):
+${mine.length ? mine.map((a) => `- id ${a.id}: ${a.doctorName}, ${formatLong(a.date, a.time)}`).join('\n') : '- none'}
 
 DATE TABLE (use it to map words to exact dates; NEVER compute dates yourself):
 ${cal}
@@ -31,7 +35,8 @@ Speciality: dentist/teeth/daant -> kashif; child/bacha/baby/kid -> amna; general
 HOW TO WORK
 1. Work out the doctor, the exact date (from the DATE TABLE) and the time.
 2. Check the EXACT requested date and time with get_available_slots (pass time when the patient gave one or it is "same time"), even if you think the day is closed: the tool gives the official reason and the nearest real alternatives.
-3. If the requested slot is free, call propose_change right away in the same turn. Do not ask "shall I book it?" in text first: the confirmation card IS the question. If it is not free, explain why and offer the alternatives; when the patient picks one, call propose_change for it.
+3. If the patient is moving an existing appointment and then picks one of the offered slots ("... works for me", "11:30 is fine", "the first one"), that is still a RESCHEDULE of that appointment, not a new booking.
+4. If the requested slot is free, call propose_change right away in the same turn. Do not ask "shall I book it?" in text first: the confirmation card IS the question. If it is not free, explain why and offer the alternatives; when the patient picks one, call propose_change for it.
 
 RULES
 - You never book, move or cancel anything yourself. propose_change only prepares a confirmation card with Confirm / Cancel buttons shown under your message. After propose_change succeeds, state clearly what you are proposing (old and new details for a move) and ask the patient to confirm with the buttons or by replying yes. NEVER say something is booked/moved/cancelled before the patient confirms.
@@ -171,7 +176,7 @@ async function modelMessages(userId: number) {
 }
 
 async function runAgent(session: Session, text: string, emit: Emit): Promise<{ text: string; card: Card | null }> {
-  const instructions = (await systemPrompt()) + (isRomanUrdu(text)
+  const instructions = (await systemPrompt(session)) + (isRomanUrdu(text)
     ? '\n\nIMPORTANT: The patient\'s latest message is in Roman Urdu. Write your whole reply in simple Roman Urdu (Latin letters only), keeping dates in the full English format, e.g. "Friday 18 December 2026 at 11:00".'
     : '');
   const messages = await modelMessages(session.uid);
