@@ -5,12 +5,19 @@ import "./globals.css";
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
+const description = "Book, move or cancel appointments at ShifaCare Family Clinic, Islamabad, by chatting in English or Roman Urdu. Nothing changes until you confirm.";
+
 export const metadata: Metadata = {
-  title: { default: "ShifaCare Family Clinic", template: "%s · ShifaCare" },
-  description: "Book, move and cancel clinic appointments by chatting with ShifaCare's assistant.",
+  title: { default: "ShifaCare — Appointments, just by asking", template: "%s · ShifaCare" },
+  description,
+  applicationName: "ShifaCare",
+  authors: [{ name: "Team Elaviqo" }],
+  openGraph: { type: "website", siteName: "ShifaCare", title: "ShifaCare — Appointments, just by asking.", description, locale: "en_PK" },
+  twitter: { card: "summary_large_image", title: "ShifaCare — Appointments, just by asking.", description },
+  appleWebApp: { title: "ShifaCare" },
 };
 
-export const viewport: Viewport = { themeColor: "#fbf8f0", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#f4f0e6", colorScheme: "light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -45,7 +45,7 @@ export function LoginForm() {
         <label htmlFor="password" className="mt-4 block text-sm font-medium">Password</label>
         <input id="password" type="password" autoComplete="current-password" required className="field mt-1" value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && (
-          <p role="alert" className="rise mt-4 flex items-start gap-2 rounded-lg border border-clay/30 bg-clay-soft px-3 py-2 text-sm font-medium text-[#7d3414]">
+          <p role="alert" className="rise mt-4 flex items-start gap-2 rounded-lg border border-clay/30 bg-clay-soft px-3 py-2 text-sm font-medium text-clay-ink">
             <span aria-hidden="true" className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-clay text-xs text-white">!</span>{error}
           </p>
         )}
@@ -53,7 +53,7 @@ export function LoginForm() {
       </form>
 
       <section className="rounded-2xl border border-dashed border-brand/40 bg-brand-soft/60 p-5" aria-labelledby="demo-h">
-        <h2 id="demo-h" className="text-sm font-semibold uppercase tracking-wide text-brand-dark">Demo accounts</h2>
+        <h2 id="demo-h" className="font-semibold text-brand-dark">Demo accounts</h2>
         <p className="mt-1 text-sm text-muted">Tap one to fill the form. Password for all: <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs">{PASSWORD}</code></p>
         <div className="mt-3 space-y-3">
           {DEMO.map((g) => (

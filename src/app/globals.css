@@ -1,21 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f4f0e6;
-  --color-card: #fffdf8;
-  --color-ink: #1b2a27;
-  --color-muted: #55645f;
-  --color-line: #ddd6c5;
-  --color-brand: #0e5c52;
+  /* Surfaces */
+  --color-paper: #f4f0e6;      /* page */
+  --color-card: #fffdf8;       /* raised surface */
+  --color-sunken: #efe9da;     /* hover / pressed ghost */
+  --color-line: #ddd6c5;       /* hairlines */
+  --color-line-strong: #c9c1ae;/* inputs */
+  /* Text (AA on paper and card) */
+  --color-ink: #1b2a27;        /* 13.1:1 */
+  --color-muted: #55645f;      /* 5.5:1 */
+  --color-subtle: #636f6b;     /* 4.6:1, placeholders + meta only */
+  /* Primary: deep clinic green */
+  --color-brand: #0e5c52;      /* white text 7.9:1 */
   --color-brand-dark: #0a4640;
   --color-brand-soft: #dcebe6;
+  /* Accent: warm clay, also the danger hue */
   --color-clay: #b4532a;
+  --color-clay-dark: #96431f;
+  --color-clay-ink: #7d3414;   /* text on clay-soft */
   --color-clay-soft: #f6e1d6;
+  /* Status */
   --color-ok: #1f6b3a;
+  --color-ok-bright: #3f9a77;
   --color-ok-soft: #dcefe0;
+  --color-warn: #7a5a00;       /* text on warn-soft */
   --color-warn-soft: #f8ecc8;
+  --color-danger: #b4532a;
+  --color-danger-soft: #f6e1d6;
+  --color-inactive: #66746e;   /* closed card header, white text 4.9:1 */
+  --color-focus: #b4532a;
+
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Radii use Tailwind's scale: controls rounded-xl (.75rem), cards rounded-2xl (1rem), chips rounded-full. */
+
+  --shadow-xs: 0 1px 2px rgb(27 42 39 / .06);
+  --shadow-sm: 0 1px 2px rgb(27 42 39 / .05), 0 2px 8px -2px rgb(27 42 39 / .06);
+  --shadow-md: 0 2px 4px rgb(27 42 39 / .04), 0 12px 28px -12px rgb(14 92 82 / .28);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 html { background: var(--color-paper); }
@@ -29,61 +55,66 @@ body {
 }
 
 :root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* One motion vocabulary: enter = ease-out, on-screen moves = ease-in-out, colour = ease. */
+  --dur-fast: 150ms;  /* press, hover, colour */
+  --dur: 220ms;       /* small enters, swaps */
+  --dur-slow: 300ms;  /* cards, page, toasts */
 }
 
-:focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
 button, [role=button] { touch-action: manipulation; }
 ::selection { background: var(--color-brand-soft); color: var(--color-ink); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 44px; padding: 0 1.1rem; border-radius: .75rem; font-weight: 600;
-  transition: background-color .15s ease, border-color .15s ease, opacity .15s ease, transform .16s var(--ease-out);
+  min-height: 44px; padding: 0 1.1rem; border-radius: var(--radius-xl); font-weight: 600;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .btn:active:not(:disabled), .press:active:not(:disabled) { transform: scale(.97); }
-.press { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .16s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.press { transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); -webkit-tap-highlight-color: transparent; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn-primary { background: var(--color-brand); color: #fff; box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 1px 2px rgb(10 70 64 / .25); }
 .btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); }
 .btn-ghost { background: var(--color-card); border: 1px solid var(--color-line); color: var(--color-ink); }
-.btn-ghost:hover:not(:disabled) { background: #efe9da; border-color: #cfc6b1; }
+.btn-ghost:hover:not(:disabled) { background: var(--color-sunken); border-color: var(--color-line-strong); }
 .btn-danger { background: var(--color-clay); color: #fff; }
-.btn-danger:hover:not(:disabled) { background: #96431f; }
+.btn-danger:hover:not(:disabled) { background: var(--color-clay-dark); }
 
 .field {
-  width: 100%; min-height: 48px; padding: 0 .9rem; border-radius: .75rem;
-  border: 1px solid #c9c1ae; background: #fff; color: var(--color-ink);
-  transition: border-color .15s ease, box-shadow .15s ease;
+  width: 100%; min-height: 48px; padding: 0 .9rem; border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line-strong); background: #fff; color: var(--color-ink);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 textarea.field { padding: .7rem .9rem; line-height: 1.5rem; }
-.field::placeholder { color: #7a857f; }
+.field::placeholder { color: var(--color-subtle); }
 .field:focus { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 3px var(--color-brand-soft); }
 .field:focus-visible { outline: none; }
 
 /* Motion. Enter = strong ease-out, short. Everything is transform/opacity only. */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
 @keyframes lift { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes swap { from { opacity: 0; filter: blur(3px); transform: translateY(3px); } }
 @keyframes breathe { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @keyframes ring { from { transform: scale(.6); opacity: .55; } to { transform: scale(2.2); opacity: 0; } }
-@keyframes flash { 0%, 35% { background-color: #fbf0c4; } 100% { background-color: transparent; } }
+@keyframes flash { 0%, 35% { background-color: var(--color-warn-soft); } 100% { background-color: transparent; } }
 @keyframes glow { 0% { box-shadow: 0 0 0 0 rgb(14 92 82 / .35); } 100% { box-shadow: 0 0 0 10px rgb(14 92 82 / 0); } }
 @keyframes strike { from { transform: scaleX(0); } }
 @keyframes pop { from { opacity: 0; transform: scale(.9); } }
 @keyframes draw { from { stroke-dashoffset: 24; } }
 @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
-.rise { animation: rise .32s var(--ease-out) both; }
-.lift { animation: lift .42s var(--ease-out) both; }
-.page-in { animation: fade .3s ease both; }
-.swap { animation: swap .26s var(--ease-out) both; }
-.pop { animation: pop .24s var(--ease-out) both; }
-.stagger > * { animation: rise .3s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
-.shake { animation: shake .4s var(--ease-in-out); }
+.rise { animation: rise var(--dur-slow) var(--ease-out) both; }
+.lift { animation: lift var(--dur-slow) var(--ease-out) both; }
+.page-in { animation: enter var(--dur-slow) var(--ease-out) both; }
+.header-in { animation: drop var(--dur-slow) var(--ease-out) both; }
+.swap { animation: swap var(--dur) var(--ease-out) both; }
+.pop { animation: pop var(--dur) var(--ease-out) both; }
+.stagger > * { animation: rise var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.shake { animation: shake var(--dur-slow) var(--ease-in-out); }
 
 .dot { width: 6px; height: 6px; border-radius: 99px; background: var(--color-brand); animation: breathe 1.2s ease-in-out infinite; }
 .dot:nth-child(2) { animation-delay: .2s; }
@@ -94,17 +125,17 @@ textarea.field { padding: .7rem .9rem; line-height: 1.5rem; }
 .flash { animation: flash 3s ease-out; }
 .glow { animation: glow 1s var(--ease-out) 2; }
 .struck { position: relative; color: var(--color-muted); }
-.struck::after { content: ''; position: absolute; left: 0; right: 0; top: 52%; height: 1.5px; background: currentColor; transform-origin: left; animation: strike .45s var(--ease-out) .15s both; }
-.tick path { stroke-dasharray: 24; animation: draw .4s var(--ease-out) .1s both; }
+.struck::after { content: ''; position: absolute; left: 0; right: 0; top: 52%; height: 1.5px; background: currentColor; transform-origin: left; animation: strike var(--dur-slow) var(--ease-out) .12s both; }
+.tick path { stroke-dasharray: 24; animation: draw var(--dur-slow) var(--ease-out) .1s both; }
 
 /* Toast: transitions (not keyframes) so rapid updates retarget smoothly. */
-.toast { transition: opacity .3s var(--ease-out), transform .3s var(--ease-out); }
+.toast { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
 @starting-style { .toast { opacity: 0; transform: translateY(16px); } }
-.toast[data-leaving] { opacity: 0; transform: translateY(16px); transition-duration: .2s; }
+.toast[data-leaving] { opacity: 0; transform: translateY(16px); transition-duration: var(--dur); }
 
 @media (prefers-reduced-motion: reduce) {
   /* Fewer, gentler: keep fades and colour, drop movement. */
-  .rise, .lift, .swap, .pop, .stagger > * { animation: fade .2s ease both; }
+  .rise, .lift, .swap, .pop, .page-in, .header-in, .stagger > * { animation: fade var(--dur) ease both; }
   .dot, .live::after, .glow, .shake, .struck::after, .tick path { animation: none; }
   .btn:active:not(:disabled), .press:active:not(:disabled) { transform: none; }
   .toast, .toast[data-leaving] { transform: none; }

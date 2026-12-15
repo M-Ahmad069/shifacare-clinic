@@ -9,12 +9,12 @@ const ROLE = { patient: 'Patient', reception: 'Reception', doctor: 'Doctor' } as
 export function Header({ session }: { session: Session }) {
   const role = ROLE[session.role];
   return (
-    <header className="z-20 border-b sm:sticky sm:top-0 border-line bg-card/85 backdrop-blur-md">
+    <header className="header-in z-20 border-b border-line bg-card/85 backdrop-blur-md sm:sticky sm:top-0">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6 sm:py-3">
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <Logo />
+          <Logo size={34} />
           <div className="leading-tight">
-            <p className="font-display text-lg font-semibold">ShifaCare</p>
+            <p className="font-display text-lg font-semibold tracking-[-0.01em]">ShifaCare</p>
             <p className="hidden text-xs text-muted sm:block">{CLINIC_NAME.replace('ShifaCare ', '')} · Islamabad</p>
           </div>
         </div>

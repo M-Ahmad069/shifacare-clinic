@@ -15,7 +15,7 @@ export function AppointmentList({ items, flash, was, error, loaded }: {
         {loaded && <span className="text-sm text-muted">{upcoming.length} upcoming</span>}
       </div>
       <div className="space-y-3 p-4" aria-live="polite">
-        {error && <p role="alert" className="rounded-lg bg-clay-soft px-3 py-2 text-sm text-[#7d3414]">{error}</p>}
+        {error && <p role="alert" className="rounded-lg bg-clay-soft px-3 py-2 text-sm text-clay-ink">{error}</p>}
         {!loaded && !error && <div className="h-[74px] animate-pulse rounded-xl bg-line/50" />}
         {loaded && !upcoming.length && (
           <p className="rise rounded-xl bg-paper px-4 py-6 text-center text-sm text-muted">No upcoming appointments. Ask the assistant to book one.</p>
@@ -37,8 +37,8 @@ function Item({ a, flash, was }: { a: Appointment; flash: boolean; was?: Appoint
   const moved = !off && was?.status === 'BOOKED' && (was.date !== a.date || was.time !== a.time);
   const [d, m] = formatLong(a.date).split(' ').slice(1, 3);
   return (
-    <article className={`flex gap-4 rounded-xl border p-3 transition-[opacity,background-color,border-color] duration-500 ${off ? 'border-line bg-paper/60 opacity-75' : 'border-brand/25 bg-white'} ${flash ? (off ? 'flash' : 'flash glow') : ''}`}>
-      <div className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-lg py-1 transition-colors duration-500 ${off ? 'bg-line/60 text-muted' : 'bg-brand text-white'}`} aria-hidden="true">
+    <article className={`flex gap-4 rounded-xl border p-3 transition-[opacity,background-color,border-color] duration-300 ${off ? 'border-line bg-paper/60 opacity-75' : 'border-brand/25 bg-white'} ${flash ? (off ? 'flash' : 'flash glow') : ''}`}>
+      <div className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-lg py-1 transition-colors duration-300 ${off ? 'bg-line/60 text-muted' : 'bg-brand text-white'}`} aria-hidden="true">
         <span key={d} className={`font-display text-2xl font-semibold leading-none ${flash ? 'swap' : ''}`}>{d}</span>
         <span className="text-xs uppercase">{m.slice(0, 3)}</span>
       </div>
