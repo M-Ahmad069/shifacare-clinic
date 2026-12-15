@@ -3,7 +3,7 @@ import { Figtree, Fraunces } from "next/font/google";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT"] });
 
 const description = "Book, move or cancel appointments at ShifaCare Family Clinic, Islamabad, by chatting in English or Roman Urdu. Nothing changes until you confirm.";
 
