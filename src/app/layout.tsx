@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Fraunces } from "next/font/google";
 import "./globals.css";
 
@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   title: { default: "ShifaCare Family Clinic", template: "%s · ShifaCare" },
   description: "Book, move and cancel clinic appointments by chatting with ShifaCare's assistant.",
 };
+
+export const viewport: Viewport = { themeColor: "#fbf8f0", colorScheme: "light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

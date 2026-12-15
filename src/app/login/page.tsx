@@ -15,7 +15,7 @@ async function Gate() {
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 px-4 py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <div className="page-in mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 px-4 py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
       <section>
         <div className="flex items-center gap-3">
           <Logo size={44} />

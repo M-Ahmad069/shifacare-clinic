@@ -9,7 +9,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header key={session.uid} session={session} />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6">{children}</main>
+      <main className="page-in mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6">{children}</main>
     </>
   );
 }
