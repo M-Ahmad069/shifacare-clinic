@@ -10,6 +10,7 @@ const EXAMPLES = [
   'parson busy hoon, Friday kar do',
   'Cancel my appointment',
 ];
+const TAGS = ['Reschedule', 'Book', 'Roman Urdu', 'Cancel'];
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' });
 
 function Avatar({ always }: { always?: boolean }) {
@@ -66,7 +67,7 @@ export function Chat({ reloadSignal, onChanged }: { reloadSignal: number; onChan
     const el = inputRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight + 2, 140) + 'px'; // +2 = borders (border-box)
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
   }, [text]);
 
   async function send(raw: string) {
@@ -110,16 +111,18 @@ export function Chat({ reloadSignal, onChanged }: { reloadSignal: number; onChan
     if (!failed) load();
   }
 
-  const fresh = loaded && !messages.some((m) => m.role === 'user');
 
   return (
     <section aria-labelledby="chat-h" className="relative flex h-[min(72dvh,46rem)] min-h-[28rem] flex-col rounded-2xl border border-line bg-card shadow-sm lg:h-[calc(100dvh-8.5rem)]">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-        <LogoMark size={36} />
+      <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
+        <LogoMark size={34} />
         <div className="min-w-0">
-          <h2 id="chat-h" className="font-display text-xl font-semibold leading-tight">Booking assistant</h2>
-          <p className="text-xs text-muted"><span className="hidden sm:inline">English or Roman Urdu. </span>Nothing changes until you press Confirm.</p>
+          <h2 id="chat-h" className="font-display text-lg font-semibold leading-tight">Booking assistant</h2>
+          <p className="text-xs text-muted"><span className="hidden sm:inline">English or Roman Urdu · </span>Nothing changes until you press Confirm</p>
         </div>
+        <span className="ml-auto hidden items-center gap-2 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-muted sm:flex">
+          <span className={busy ? 'live' : 'size-2.5 rounded-full bg-ok-bright'} aria-hidden="true" />{busy ? 'Working' : 'Online'}
+        </span>
       </div>
 
       <div ref={logRef} onScroll={(e) => { const el = e.currentTarget; setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 80); }}
@@ -131,19 +134,18 @@ export function Chat({ reloadSignal, onChanged }: { reloadSignal: number; onChan
           </div>
         )}
         {loaded && !messages.length && (
-          <div className="rise flex gap-3 py-2">
-            <Avatar always />
-            <div>
-              <p className="font-display text-2xl font-semibold">Assalam o Alaikum! 👋</p>
-              <p className="mt-1 max-w-prose text-muted">I can book, move or cancel your appointment. Tap an example, or write in your own words.</p>
-              <div className="stagger mt-4 flex flex-wrap gap-2">
-                {EXAMPLES.map((e, i) => (
-                  <button key={e} onClick={() => send(e)} disabled={busy} style={{ '--i': i + 2 } as React.CSSProperties}
-                    className="press min-h-11 rounded-full border border-brand/40 bg-white px-4 py-2 text-left text-sm font-medium text-brand-dark hover:border-brand hover:bg-brand-soft/60 disabled:opacity-50">
-                    {e}
-                  </button>
-                ))}
-              </div>
+          <div className="rise mx-auto flex min-h-full max-w-xl flex-col justify-center py-6 text-center">
+            <span className="mx-auto"><Logo size={48} /></span>
+            <p className="mt-5 font-display text-3xl font-semibold tracking-[-0.015em]">Assalam o Alaikum</p>
+            <p className="mx-auto mt-2 max-w-sm text-muted text-pretty">I can book, move or cancel your appointment. Pick an example, or write in your own words.</p>
+            <div className="stagger mt-7 grid gap-2 text-left sm:grid-cols-2">
+              {EXAMPLES.map((e, i) => (
+                <button key={e} onClick={() => send(e)} disabled={busy} style={{ '--i': i + 2 } as React.CSSProperties}
+                  className="press group flex min-h-11 flex-col items-start gap-1 text-left rounded-xl border border-line bg-white px-4 py-3 hover:border-brand/45 hover:shadow-sm disabled:opacity-50">
+                  <span className="text-xs font-medium text-muted transition-colors group-hover:text-brand">{TAGS[i]}</span>
+                  <span className="text-[15px] font-medium leading-snug text-ink">{e}</span>
+                </button>
+              ))}
             </div>
           </div>
         )}
@@ -182,25 +184,24 @@ export function Chat({ reloadSignal, onChanged }: { reloadSignal: number; onChan
       </div>
 
       {away && (
-        <button onClick={() => toBottom(true)} className="press pop absolute bottom-24 left-1/2 z-10 -ml-[1.375rem] grid size-11 place-items-center rounded-full border border-line bg-card text-brand shadow-md hover:bg-white" aria-label="Scroll to latest message">↓</button>
+        <button onClick={() => toBottom(true)} className="press pop absolute bottom-24 left-1/2 z-10 -ml-[1.375rem] grid size-11 place-items-center rounded-full border border-line bg-card text-brand shadow-md hover:bg-white" aria-label="Scroll to latest message">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+        </button>
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); typed.current = true; send(text); }} className="border-t border-line p-3">
-        <div className="flex items-end gap-2">
+      <form onSubmit={(e) => { e.preventDefault(); typed.current = true; send(text); }} className="px-3 pb-3 pt-1 sm:px-4">
+        <div className="flex items-end gap-2 rounded-2xl border border-line-strong bg-white p-1.5 pl-1 shadow-xs transition-[border-color,box-shadow] duration-150 focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--color-brand-soft)]">
           <label htmlFor="chat-input" className="sr-only">Message</label>
-          <textarea id="chat-input" ref={inputRef} rows={1} className="field block resize-none" placeholder="Type your request…" value={text} disabled={busy}
+          <textarea id="chat-input" ref={inputRef} rows={1} className="block min-h-11 w-full resize-none bg-transparent px-3 py-2.5 leading-6 placeholder:text-subtle focus:outline-none disabled:opacity-60" placeholder="Ask in English or Roman Urdu…" value={text} disabled={busy}
             onChange={(e) => setText(e.target.value)} autoComplete="off" enterKeyHint="send" aria-describedby="chat-hint"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); typed.current = true; send(text); }
             }} />
-          <button className="btn btn-primary h-12 shrink-0" disabled={busy || !text.trim()} aria-label={busy ? 'Sending' : 'Send'}>
-            {busy ? <Spinner /> : 'Send'}
+          <button className="btn btn-primary size-11 shrink-0 rounded-xl px-0!" disabled={busy || !text.trim()} aria-busy={busy} aria-label={busy ? 'Sending' : 'Send'}>
+            {busy ? <Spinner /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>}
           </button>
         </div>
-        <p id="chat-hint" className="mt-1.5 px-1 text-xs text-muted">
-          {fresh ? <>Try: <button type="button" className="font-medium text-brand-dark underline decoration-brand/30 underline-offset-2 hover:decoration-brand" onClick={() => { setText(EXAMPLES[0]); inputRef.current?.focus(); }}>“{EXAMPLES[0]}”</button></> : null}
-          <span className="hidden sm:inline">{fresh ? ' · ' : ''}Enter to send, Shift+Enter for a new line</span>
-        </p>
+        <p id="chat-hint" className="mt-1.5 hidden px-2 text-xs text-subtle sm:block">Enter to send · Shift+Enter for a new line</p>
       </form>
     </section>
   );
