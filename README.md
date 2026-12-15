@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ShifaCare — AI Clinic Booking Assistant
 
-## Getting Started
+A small clinic appointment system for **ShifaCare Family Clinic, Islamabad** with an AI chat assistant.
+Patients type requests in plain English or Roman Urdu ("parson busy hoon, Friday kar do"); the assistant
+understands the request, checks the real schedule in the database, shows a confirmation card, and only
+changes anything after the patient presses **Confirm**. Reception sees every appointment and every change.
 
-First, run the development server:
+- **Live demo:** https://shifacare-clinic-flax.vercel.app
+- **Demo video:** _TBD_
+- **Team:** _TBD (team ID, name, university, members)_
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Demo logins (password for all: `Demo123!`)
+
+| Email | Role |
+|---|---|
+| reception@shifacare.example | Reception (admin) |
+| bilal@shifacare.example | Patient — Bilal Hassan |
+| usama@shifacare.example | Patient — Usama Tariq |
+| rabia@shifacare.example | Patient — Rabia Anwar |
+| hira@shifacare.example | Patient — Hira Siddiqui |
+| nadia@ / kashif@ / amna@shifacare.example | Doctors (own schedule) |
+
+The clinic date is fixed to **Tuesday 15 December 2026, 09:00 (Asia/Karachi)** via `CLINIC_TODAY` / `CLINIC_TIME`.
+
+## Features
+
+- Login/logout with the demo accounts (no signup); role-based screens.
+- **Patient:** chat assistant + "My appointments" panel that refreshes right after a change; clinic date always visible.
+- Live progress messages while the assistant works ("Checking Dr. Nadia's availability on Friday 18 December…").
+- **Confirmation before any change:** the AI can only *propose*; the Confirm button calls the backend directly. Cancel / "no" changes nothing. Typed "yes / haan / ji" also confirms.
+- **No double booking:** a partial unique index `UNIQUE(doctor_id, start_at) WHERE status='BOOKED'` plus re-validation inside a transaction; the nearest free slots are offered as clickable chips.
+- Rules enforced in code: working days and hours, 30-minute slots, last slot 30 minutes before closing, closed on weekends, not in the past.
+- Edge cases: clinic closed, doctor not working that day, emergencies (tells the patient to call 1122, no booking), privacy / prompt-injection refusal (only the patient's own data is ever loaded).
+- Roman Urdu requests; relative dates (kal, parson, Friday, next Monday) resolved from the clinic date.
+- **Reception:** all appointments with filters by doctor and date, change history ("Rescheduled from Thu 17 Dec 11:00 to Fri 18 Dec 11:00 by patient"), auto-refresh, and **Reset demo data**.
+- **Doctor screen** (bonus): the doctor's own schedule.
+- Conversation memory stored in the database (follow-ups like "11:30 is fine" work); data survives refresh.
+
+## Stack
+
+Next.js 16 (App Router, TypeScript, Tailwind) on Vercel · PostgreSQL (Neon) via `postgres` · Vercel AI SDK with tool calling
+(Vercel AI Gateway or any OpenAI-compatible API such as OpenRouter, Groq or Gemini) · JWT session cookie (`jose`) + bcrypt.
+
+## How it works
+
+```
+Patient message ─► deterministic checks (emergency, privacy, yes/no to an open proposal)
+                └► AI with tools: list_doctors · get_my_appointments · get_available_slots · propose_change
+                        (every tool uses the logged-in patient from the session, never a name from the AI)
+propose_change ─► backend validates ─► stores a PENDING action ─► confirmation card
+Confirm button ─► POST /api/pending/:id/confirm ─► re-validate + write in one transaction + change log
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The AI only understands the request and decides what to do; availability checks, double-booking prevention
+and saving are done by `src/lib/clinic.ts` and the database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local          # fill in the values
+node --env-file=.env.local scripts/db-setup.mjs   # creates the schema and loads the seed data
+npm run dev
+```
 
-## Learn More
+Tests (use the real database and reset the demo data):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx tsx --env-file=.env.local scripts/smoke.mts      # backend rules: reschedule, double booking, race, edge cases
+npx tsx --env-file=.env.local scripts/chat-eval.mts  # judge scenarios through the AI agent (uses AI quota)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection string (pooled) |
+| `DATABASE_URL_DIRECT` | Optional direct connection, used by `scripts/db-setup.mjs` |
+| `SESSION_SECRET` | Secret for signing login cookies |
+| `CLINIC_TODAY`, `CLINIC_TIME` | Fixed clinic date/time (`2026-12-15`, `09:00`) |
+| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key (not needed on Vercel when OIDC is available) |
+| `AI_BASE_URL`, `AI_API_KEY` | Any OpenAI-compatible provider; used when `AI_API_KEY` is set |
+| `AI_MODEL`, `AI_MODEL_FALLBACK` | Model id and optional fallback model |
 
-## Deploy on Vercel
+## Known limitations
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The clinic date is fixed for the demo; there is no real clock.
+- One open proposal per patient: a new proposal replaces the previous unconfirmed one.
+- No public holidays calendar (only weekends are closed).
+- Free AI tiers have small rate limits; if the AI provider fails the chat shows a clear error and nothing is changed.
