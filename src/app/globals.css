@@ -48,11 +48,19 @@ html { background: var(--color-paper); }
 body {
   background:
     radial-gradient(60rem 30rem at 85% -10%, #e3efe9 0%, transparent 60%),
+    radial-gradient(50rem 28rem at -10% 105%, #f1e2d4 0%, transparent 60%),
     var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   min-height: 100dvh;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
+/* Fraunces: true optical sizes + a little softness so the serif reads warm, not bookish. */
+.font-display { font-optical-sizing: auto; font-variation-settings: "SOFT" 50; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.tabular-nums, time { font-variant-numeric: tabular-nums; }
 
 :root {
   /* One motion vocabulary: enter = ease-out, on-screen moves = ease-in-out, colour = ease. */
@@ -61,7 +69,7 @@ body {
   --dur-slow: 300ms;  /* cards, page, toasts */
 }
 
-:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
 button, [role=button] { touch-action: manipulation; }
 ::selection { background: var(--color-brand-soft); color: var(--color-ink); }
 
@@ -74,12 +82,33 @@ button, [role=button] { touch-action: manipulation; }
 .btn:active:not(:disabled), .press:active:not(:disabled) { transform: scale(.97); }
 .press { transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); -webkit-tap-highlight-color: transparent; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary:disabled:not([aria-busy=true]) { opacity: 1; background: var(--color-sunken); color: var(--color-subtle); box-shadow: inset 0 0 0 1px var(--color-line); }
+.btn[aria-busy=true] { opacity: .85; cursor: progress; }
 .btn-primary { background: var(--color-brand); color: #fff; box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 1px 2px rgb(10 70 64 / .25); }
-.btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); }
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 6px 16px -6px rgb(10 70 64 / .45); }
 .btn-ghost { background: var(--color-card); border: 1px solid var(--color-line); color: var(--color-ink); }
 .btn-ghost:hover:not(:disabled) { background: var(--color-sunken); border-color: var(--color-line-strong); }
 .btn-danger { background: var(--color-clay); color: #fff; }
 .btn-danger:hover:not(:disabled) { background: var(--color-clay-dark); }
+.btn-quiet { background: transparent; color: var(--color-muted); }
+.btn-quiet:hover:not(:disabled) { background: var(--color-sunken); color: var(--color-ink); }
+.btn-quiet.danger { color: var(--color-clay-ink); }
+.btn-quiet.danger:hover:not(:disabled) { background: var(--color-clay-soft); }
+
+/* Segmented control: one sunken track, the pressed option lifts onto a card. */
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--color-sunken); border: 1px solid var(--color-line); }
+.seg > button {
+  min-height: 40px; padding: 0 .9rem; border-radius: calc(var(--radius-xl) - 3px); font-size: .875rem; font-weight: 500; color: var(--color-muted);
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  cursor: pointer; white-space: nowrap;
+}
+.seg > button:hover:not(:disabled) { color: var(--color-ink); }
+.seg > button[aria-pressed=true] { background: var(--color-card); color: var(--color-ink); box-shadow: var(--shadow-sm); }
+.seg > button:active:not(:disabled) { transform: scale(.97); }
+.seg > button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Small uppercase label, used sparingly: table heads and form groups only. */
+.label { font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-subtle); }
 
 .field {
   width: 100%; min-height: 48px; padding: 0 .9rem; border-radius: var(--radius-xl);
@@ -105,6 +134,15 @@ textarea.field { padding: .7rem .9rem; line-height: 1.5rem; }
 @keyframes strike { from { transform: scaleX(0); } }
 @keyframes pop { from { opacity: 0; transform: scale(.9); } }
 @keyframes draw { from { stroke-dashoffset: 24; } }
+@keyframes play { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes reveal { from { transform: translateY(135%); } }
+@keyframes underline { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* Two phrases trade places: in from below, rest, out through the top. 10s loop. */
+@keyframes cycle-a { 0%, 44% { opacity: 1; transform: none; filter: none; } 50%, 94% { opacity: 0; transform: translateY(-.35em); filter: blur(6px); } 94.01% { transform: translateY(.35em); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes cycle-b { 0%, 44% { opacity: 0; transform: translateY(.35em); filter: blur(6px); } 50%, 94% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-.35em); filter: blur(6px); } }
+@keyframes blip { 0% { opacity: 0; transform: translateY(4px); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes pick { to { background-color: var(--color-brand); border-color: var(--color-brand); color: #fff; } }
 @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 .rise { animation: rise var(--dur-slow) var(--ease-out) both; }
@@ -113,8 +151,22 @@ textarea.field { padding: .7rem .9rem; line-height: 1.5rem; }
 .header-in { animation: drop var(--dur-slow) var(--ease-out) both; }
 .swap { animation: swap var(--dur) var(--ease-out) both; }
 .pop { animation: pop var(--dur) var(--ease-out) both; }
+.fade-in { animation: fade var(--dur) ease both; }
 .stagger > * { animation: rise var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .shake { animation: shake var(--dur-slow) var(--ease-in-out); }
+/* Login preview: the conversation plays once, one beat at a time. */
+.play { animation: play 520ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.float { animation: float 6s var(--ease-in-out) infinite; }
+/* Headline: each line slides up out of its own mask. */
+.mask { display: block; overflow: clip; padding: 0 .1em .24em; margin: 0 -.1em -.24em; }
+.mask > span { display: inline-block; animation: reveal 900ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.cycle { display: inline-grid; }
+.cycle > * { grid-area: 1 / 1; animation: 10s var(--ease-in-out) 2.6s infinite both; }
+.cycle > :first-child { animation-name: cycle-a; }
+.cycle > :last-child { animation-name: cycle-b; }
+.swash path { stroke-dasharray: 1; animation: underline 900ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.blip { animation: blip var(--t, 800ms) ease both; animation-delay: var(--d, 0ms); }
+.pick { animation: pick 260ms ease both; animation-delay: var(--d, 0ms); }
 
 .dot { width: 6px; height: 6px; border-radius: 99px; background: var(--color-brand); animation: breathe 1.2s ease-in-out infinite; }
 .dot:nth-child(2) { animation-delay: .2s; }
@@ -135,7 +187,13 @@ textarea.field { padding: .7rem .9rem; line-height: 1.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
   /* Fewer, gentler: keep fades and colour, drop movement. */
-  .rise, .lift, .swap, .pop, .page-in, .header-in, .stagger > * { animation: fade var(--dur) ease both; }
+  .rise, .lift, .swap, .pop, .page-in, .header-in, .stagger > *, .play { animation: fade var(--dur) ease both; }
+  .seg > button:active:not(:disabled) { transform: none; }
+  .mask > span, .swash path { animation: none; }
+  .cycle > * { animation: none; }
+  .cycle > :last-child { visibility: hidden; }
+  .blip { display: none; }
+  .float,
   .dot, .live::after, .glow, .shake, .struck::after, .tick path { animation: none; }
   .btn:active:not(:disabled), .press:active:not(:disabled) { transform: none; }
   .toast, .toast[data-leaving] { transform: none; }

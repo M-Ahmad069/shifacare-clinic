@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { formatShort } from '@/lib/dates';
 import type { ConfirmCard as Confirm, SlotsCard as Slots } from '@/lib/types';
 
 const ACTION = { book: 'Book appointment', reschedule: 'Reschedule appointment', cancel: 'Cancel appointment' } as const;
@@ -58,13 +59,13 @@ export function ConfirmCard({ card, onResolved, showQuestion = true }: { card: C
         <dl className={`grid gap-1.5 rounded-lg bg-paper/70 px-3 py-2.5 ${both ? 'sm:grid-cols-[auto_1fr] sm:items-baseline sm:gap-x-3' : 'grid-cols-[auto_1fr] items-baseline gap-x-3'}`}>
           {card.oldLabel && (
             <>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{both ? 'From' : 'When'}</dt>
+              <dt className="label">{both ? 'From' : 'When'}</dt>
               <dd className={both ? 'text-muted line-through decoration-muted/70' : `font-semibold ${cancel && status === 'CONFIRMED' ? 'text-muted line-through' : ''}`}>{card.oldLabel}</dd>
             </>
           )}
           {card.newLabel && (
             <>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{both ? 'To' : 'When'}</dt>
+              <dt className="label">{both ? 'To' : 'When'}</dt>
               <dd className="text-lg font-semibold leading-snug text-brand-dark">{card.newLabel}</dd>
             </>
           )}
@@ -76,7 +77,7 @@ export function ConfirmCard({ card, onResolved, showQuestion = true }: { card: C
           </p>
         ) : (
           <div className="flex flex-wrap gap-2 pt-1">
-            <button className={`btn ${cancel ? 'btn-danger' : 'btn-primary'} flex-1 sm:flex-none`} disabled={!!busy} onClick={() => act('confirm')}>
+            <button className={`btn ${cancel ? 'btn-danger' : 'btn-primary'} flex-1 sm:flex-none`} disabled={!!busy} aria-busy={busy === 'confirm'} onClick={() => act('confirm')}>
               {busy === 'confirm' ? <><Spinner />{cancel ? 'Cancelling…' : 'Confirming…'}</> : cancel ? 'Yes, cancel it' : 'Confirm'}
             </button>
             <button className="btn btn-ghost flex-1 sm:flex-none" disabled={!!busy} onClick={() => act('decline')}>
@@ -96,14 +97,17 @@ export function Spinner() {
 }
 
 export function SlotsCard({ card, disabled, onPick }: { card: Slots; disabled: boolean; onPick: (text: string) => void }) {
+  const oneDay = card.slots.every((s) => s.date === card.slots[0]?.date);
   return (
-    <div className="rise mt-2 rounded-xl border border-line bg-white p-3">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Free slots with {card.doctorName}</p>
+    <div className="rise mt-2 rounded-xl border border-line bg-white p-3.5">
+      <p className="mb-2.5 text-sm text-muted">
+        Free {oneDay && card.slots[0] ? <>on <span className="font-semibold text-ink">{formatShort(card.slots[0].date)}</span> </> : ''}with <span className="font-semibold text-ink">{card.doctorName}</span>
+      </p>
       <div className="stagger flex flex-wrap gap-2">
         {card.slots.map((s, i) => (
-          <button key={s.date + s.time} style={{ '--i': i } as React.CSSProperties} disabled={disabled} onClick={() => onPick(`${s.label} works for me`)}
-            className="press min-h-11 rounded-[1.375rem] border border-brand/40 bg-brand-soft/50 px-4 py-1.5 text-sm font-medium text-brand-dark hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50">
-            {s.label}
+          <button key={s.date + s.time} style={{ '--i': i } as React.CSSProperties} disabled={disabled} onClick={() => onPick(`${s.label} works for me`)} aria-label={s.label}
+            className={`press min-h-11 rounded-xl border border-brand/35 bg-brand-soft/40 px-4 py-1.5 text-sm font-semibold text-brand-dark hover:border-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50 ${oneDay ? 'tabular-nums' : ''}`}>
+            {oneDay ? s.time : s.label}
           </button>
         ))}
       </div>

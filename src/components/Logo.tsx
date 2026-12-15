@@ -32,7 +32,7 @@ export function Logo({ size = 36, variant = 'mark', tone = 'light', className = 
   return (
     <span className={`inline-flex items-center gap-[0.32em] ${className}`} style={{ fontSize: size * 0.62 }}>
       <LogoMark size={size} tone={tone} />
-      <span className={`font-display font-semibold leading-none tracking-[-0.01em] ${tone === 'light' ? 'text-ink' : 'text-paper'}`}>
+      <span className={`font-display font-semibold leading-none ${tone === 'light' ? 'text-ink' : 'text-paper'}`}>
         ShifaCare
       </span>
     </span>
