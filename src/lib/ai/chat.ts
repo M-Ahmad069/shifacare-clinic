@@ -176,20 +176,28 @@ async function modelMessages(userId: number) {
 }
 
 async function runAgent(session: Session, text: string, emit: Emit): Promise<{ text: string; card: Card | null }> {
-  const instructions = (await systemPrompt(session)) + (isRomanUrdu(text)
+  const urdu = isRomanUrdu(text);
+  const instructions = (await systemPrompt(session)) + (urdu
     ? '\n\nIMPORTANT: The patient\'s latest message is in Roman Urdu. Write your whole reply in simple Roman Urdu (Latin letters only), keeping dates in the full English format, e.g. "Friday 18 December 2026 at 11:00".'
     : '');
   const messages = await modelMessages(session.uid);
   let lastErr: unknown;
   for (const model of getModels()) {
     const out: { card: Card | null } = { card: null };
+    // Once a confirmation card exists the reply is fully determined, so English replies skip the extra model step
+    // (faster, and keeps well inside free-tier token limits). Roman Urdu still gets a model-written reply.
+    const cardReady = () => !urdu && out.card?.kind === 'confirm';
     try {
       const r = await generateText({
-        model, instructions, messages, tools: makeTools(session, emit, out), stopWhen: isStepCount(6), temperature: 0.2,
+        model, instructions, messages, tools: makeTools(session, emit, out), temperature: 0.2,
+        stopWhen: [isStepCount(5), cardReady],
+        maxRetries: 0, // on a rate limit, go straight to the fallback provider instead of waiting
+        providerOptions: { 'clinic-ai': { reasoningEffort: process.env.AI_REASONING_EFFORT || 'low' } }, // Gemini: less hidden thinking = faster
       });
-      const text = cleanReply(r.text);
-      if (!text) throw new Error('empty model reply');
-      return { text, card: out.card };
+      if (cardReady() && out.card?.kind === 'confirm') return { text: out.card.question, card: out.card };
+      const reply = cleanReply(r.text);
+      if (!reply) throw new Error('empty model reply');
+      return { text: reply, card: out.card };
     } catch (e) {
       lastErr = e;
       console.error('[chat] model failed:', e instanceof Error ? e.message : e);

@@ -79,10 +79,10 @@ npx tsx --env-file=.env.local scripts/urdu-eval.mts  # Roman Urdu scenarios
 | `DATABASE_URL_DIRECT` | Optional direct connection, used by `scripts/db-setup.mjs` |
 | `SESSION_SECRET` | Secret for signing login cookies |
 | `CLINIC_TODAY`, `CLINIC_TIME` | Fixed clinic date/time (`2026-12-15`, `09:00`) |
-| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key (not needed on Vercel when OIDC is available) |
-| `AI_BASE_URL`, `AI_API_KEY` | Any OpenAI-compatible provider; used when `AI_API_KEY` is set |
-| `AI_MODEL` | Primary model (live: Groq `openai/gpt-oss-120b`) |
-| `AI_FALLBACK_BASE_URL`, `AI_FALLBACK_API_KEY`, `AI_MODEL_FALLBACK` | Fallback provider/model, tried once if the primary fails (live: Gemini `gemini-3.5-flash`) |
+| `AI_GATEWAY_API_KEY` | Vercel AI Gateway key (only used when no `AI_API_KEY` is set) |
+| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | Primary provider (live: Groq `openai/gpt-oss-120b`) |
+| `AI_FALLBACK_*`, `AI_FALLBACK2_*`, `AI_FALLBACK3_*` | Fallback chain (`_BASE_URL`, `_API_KEY`, `_MODEL`), tried instantly on an error or rate limit (live: Gemini `gemini-3.5-flash`, then `gemini-3.5-flash-lite`) |
+| `AI_REASONING_EFFORT` | Reasoning effort sent to OpenAI-compatible providers (default `low`) |
 
 ## Known limitations
 
