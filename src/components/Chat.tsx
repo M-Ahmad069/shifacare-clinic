@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChatEvent, ChatMessage } from '@/lib/types';
 import { ConfirmCard, SlotsCard, Spinner } from './ChatCards';
-import { Logo } from './Logo';
+import { Logo, LogoMark } from './Logo';
 
 const EXAMPLES = [
   'Move my appointment to Friday, same time',
@@ -115,7 +115,7 @@ export function Chat({ reloadSignal, onChanged }: { reloadSignal: number; onChan
   return (
     <section aria-labelledby="chat-h" className="relative flex h-[min(72dvh,46rem)] min-h-[28rem] flex-col rounded-2xl border border-line bg-card shadow-sm lg:h-[calc(100dvh-8.5rem)]">
       <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-        <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-brand" aria-hidden="true">✦</span>
+        <LogoMark size={36} />
         <div className="min-w-0">
           <h2 id="chat-h" className="font-display text-xl font-semibold leading-tight">Booking assistant</h2>
           <p className="text-xs text-muted"><span className="hidden sm:inline">English or Roman Urdu. </span>Nothing changes until you press Confirm.</p>
@@ -173,7 +173,7 @@ export function Chat({ reloadSignal, onChanged }: { reloadSignal: number; onChan
           </div>
         )}
         {error && (
-          <div role="alert" className="rise flex flex-wrap items-center gap-3 rounded-xl border border-clay/30 bg-clay-soft px-4 py-3 text-sm font-medium text-[#7d3414]">
+          <div role="alert" className="rise flex flex-wrap items-center gap-3 rounded-xl border border-clay/30 bg-clay-soft px-4 py-3 text-sm font-medium text-clay-ink">
             <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-clay text-xs text-white">!</span>
             <span className="flex-1">{error.text}</span>
             <button className="btn btn-ghost min-h-11 bg-white" onClick={() => (error.retry ? send(error.retry) : (setError(null), load()))}>Retry</button>

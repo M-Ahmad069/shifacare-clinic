@@ -26,7 +26,7 @@ export function Toast({ toast }: { toast: ReturnType<typeof useToast>[0] }) {
       {toast && (
         <div key={toast.id} data-leaving={toast.leaving || undefined}
           className="toast pointer-events-auto flex max-w-md items-center gap-3 rounded-xl bg-ink py-2.5 pl-4 pr-2.5 text-sm font-medium text-white shadow-[0_10px_30px_-8px_rgb(27_42_39/.5)]">
-          <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full text-xs ${toast.tone === 'error' ? 'bg-clay' : 'bg-[#3f9a77]'}`}>
+          <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full text-xs ${toast.tone === 'error' ? 'bg-clay' : 'bg-ok-bright'}`}>
             {toast.tone === 'error' ? '!' : '✓'}
           </span>
           <span className="py-1">{toast.text}</span>

@@ -131,9 +131,9 @@ export function ScheduleBoard({ mode }: { mode: 'reception' | 'doctor' }) {
             </select>
           </label>
         )}
-        <label className="text-sm font-medium">Date
+        <label className="w-full text-sm font-medium sm:w-auto">Date
           <span className="mt-1 flex gap-2">
-            <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className="field min-w-0 flex-1" value={date} onChange={(e) => setDate(e.target.value)} />
             <button className="btn btn-ghost" aria-pressed={date === CLINIC_TODAY} onClick={() => setDate(CLINIC_TODAY)}>Today</button>
             <button className="btn btn-ghost whitespace-nowrap" onClick={() => setDate('')} disabled={!date}>Any date</button>
           </span>
@@ -151,7 +151,7 @@ export function ScheduleBoard({ mode }: { mode: 'reception' | 'doctor' }) {
         </div>
       </div>
 
-      {error && <p role="alert" className="rounded-lg bg-clay-soft px-3 py-2 text-sm text-[#7d3414]">{error}</p>}
+      {error && <p role="alert" className="rounded-lg bg-clay-soft px-3 py-2 text-sm text-clay-ink">{error}</p>}
 
       <div className={`grid gap-5 ${reception ? 'xl:grid-cols-[minmax(0,1fr)_22rem]' : ''}`}>
         <section aria-label="Appointments" className="min-w-0">

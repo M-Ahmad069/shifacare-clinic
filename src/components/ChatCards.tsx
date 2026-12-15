@@ -5,9 +5,9 @@ import type { ConfirmCard as Confirm, SlotsCard as Slots } from '@/lib/types';
 const ACTION = { book: 'Book appointment', reschedule: 'Reschedule appointment', cancel: 'Cancel appointment' } as const;
 const DONE = {
   CONFIRMED: { label: 'Confirmed', cls: 'bg-ok-soft text-ok', card: 'border-ok/45', head: 'bg-ok' },
-  CANCELLED: { label: 'Not applied, nothing changed', cls: 'bg-line text-muted', card: 'border-line', head: 'bg-[#7c8a84]' },
-  EXPIRED: { label: 'Expired', cls: 'bg-warn-soft text-[#7a5a00]', card: 'border-line', head: 'bg-[#7c8a84]' },
-  FAILED: { label: 'Could not be applied', cls: 'bg-clay-soft text-[#7d3414]', card: 'border-clay/40', head: 'bg-clay' },
+  CANCELLED: { label: 'Not applied, nothing changed', cls: 'bg-line text-muted', card: 'border-line', head: 'bg-inactive' },
+  EXPIRED: { label: 'Expired', cls: 'bg-warn-soft text-warn', card: 'border-line', head: 'bg-inactive' },
+  FAILED: { label: 'Could not be applied', cls: 'bg-clay-soft text-clay-ink', card: 'border-clay/40', head: 'bg-clay' },
 } as const;
 
 function Tick() {
@@ -85,7 +85,7 @@ export function ConfirmCard({ card, onResolved, showQuestion = true }: { card: C
           </div>
         )}
         {/* success is said by the badge + the assistant's follow-up message */}
-        {note && !note.ok && <p role="alert" className="rise text-sm font-medium text-[#7d3414]">{note.text}</p>}
+        {note && !note.ok && <p role="alert" className="rise text-sm font-medium text-clay-ink">{note.text}</p>}
       </div>
     </div>
   );
