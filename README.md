@@ -68,6 +68,7 @@ Tests (use the real database and reset the demo data):
 ```bash
 npx tsx --env-file=.env.local scripts/smoke.mts      # backend rules: reschedule, double booking, race, edge cases
 npx tsx --env-file=.env.local scripts/chat-eval.mts  # judge scenarios through the AI agent (uses AI quota)
+npx tsx --env-file=.env.local scripts/urdu-eval.mts  # Roman Urdu scenarios
 ```
 
 ## Environment variables
@@ -80,7 +81,8 @@ npx tsx --env-file=.env.local scripts/chat-eval.mts  # judge scenarios through t
 | `CLINIC_TODAY`, `CLINIC_TIME` | Fixed clinic date/time (`2026-12-15`, `09:00`) |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway key (not needed on Vercel when OIDC is available) |
 | `AI_BASE_URL`, `AI_API_KEY` | Any OpenAI-compatible provider; used when `AI_API_KEY` is set |
-| `AI_MODEL`, `AI_MODEL_FALLBACK` | Model id and optional fallback model |
+| `AI_MODEL` | Primary model (live: Groq `openai/gpt-oss-120b`) |
+| `AI_FALLBACK_BASE_URL`, `AI_FALLBACK_API_KEY`, `AI_MODEL_FALLBACK` | Fallback provider/model, tried once if the primary fails (live: Gemini `gemini-3.5-flash`) |
 
 ## Known limitations
 

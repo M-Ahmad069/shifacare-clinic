@@ -30,3 +30,7 @@ export function yesNo(text: string): 'yes' | 'no' | null {
   const t = text.toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
   return YES.has(t) ? 'yes' : NO.has(t) ? 'no' : null;
 }
+
+// Roman Urdu detector: two or more common Urdu words written in Latin letters.
+const URDU_WORDS = /\b(hoon|hun|hai|hain|ho|kar|karo|kardo|krdo|karna|karein|mujhe|muje|mera|meri|mere|chahiye|chahta|chahti|parson|kal|aaj|nahi|nahin|haan|kya|kab|aap|ap|theek|thik|wala|wali|baje|bje|din|hafte|se|ko|ka|ki|ke|bhi|abhi|jaldi|doctor sahab|shukriya|bohat|band|khuli)\b/g;
+export const isRomanUrdu = (text: string) => (text.toLowerCase().match(URDU_WORDS)?.length ?? 0) >= 2;
