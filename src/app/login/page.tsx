@@ -8,10 +8,11 @@ import { LoginForm } from './LoginForm';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
-async function Gate() {
+/** Sends an already signed-in user to their home; renders nothing, so the form never shifts layout. */
+async function RedirectIfSignedIn() {
   const s = await getSession();
   if (s) redirect(homeFor(s.role));
-  return <LoginForm />;
+  return null;
 }
 
 const TRUST = ['English or Roman Urdu', 'Real doctor schedules', 'Nothing changes until you confirm'];
@@ -65,7 +66,7 @@ function Preview() {
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">
       <div className="grid flex-1 content-center gap-8 py-7 lg:grid-cols-[1.1fr_1fr] lg:gap-x-20 lg:gap-y-10 lg:py-14">
         <section className="stagger">
           <div style={{ '--i': 0 } as React.CSSProperties}><Logo variant="full" size={38} /></div>
@@ -98,11 +99,12 @@ export default function LoginPage() {
           </ul>
         </section>
         <div className="rise lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" style={{ animationDelay: '120ms' }}>
-          <Suspense fallback={null}><Gate /></Suspense>
+          <Suspense fallback={null}><RedirectIfSignedIn /></Suspense>
+          <LoginForm />
         </div>
         <div className="rise max-w-lg lg:-mt-2" style={{ animationDelay: '260ms' }}><Preview /></div>
       </div>
       <footer className="border-t border-line py-5"><Credit /></footer>
-    </div>
+    </main>
   );
 }
