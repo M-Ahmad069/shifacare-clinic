@@ -167,12 +167,16 @@ export const cleanReply = (t: string) =>
     .replace(/ {2,}/g, ' ')
     .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
-async function modelMessages(userId: number) {
-  const hist = await getChatHistory(userId, 12);
-  return hist.map((m) => ({
+/** Last messages as model context. Always starts with a user turn and ends with the current message. */
+async function modelMessages(userId: number, current: string) {
+  const hist = (await getChatHistory(userId, 12)).map((m) => ({
     role: m.role,
     content: m.card ? `${m.content}\n${cardText(m.card)}` : m.content,
   }));
+  while (hist.length && hist[0].role !== 'user') hist.shift();
+  const last = hist.at(-1);
+  if (!last || last.role !== 'user' || last.content !== current) hist.push({ role: 'user', content: current });
+  return hist;
 }
 
 async function runAgent(session: Session, text: string, emit: Emit): Promise<{ text: string; card: Card | null }> {
@@ -180,7 +184,7 @@ async function runAgent(session: Session, text: string, emit: Emit): Promise<{ t
   const instructions = (await systemPrompt(session)) + (urdu
     ? '\n\nIMPORTANT: The patient\'s latest message is in Roman Urdu. Write your whole reply in simple Roman Urdu (Latin letters only), keeping dates in the full English format, e.g. "Friday 18 December 2026 at 11:00".'
     : '');
-  const messages = await modelMessages(session.uid);
+  const messages = await modelMessages(session.uid, text);
   let lastErr: unknown;
   for (const model of getModels()) {
     const out: { card: Card | null } = { card: null };
