@@ -69,32 +69,41 @@ export function LoginForm() {
 
       <section className="rounded-[1.375rem] border border-line bg-card/60 p-5 sm:px-7" aria-labelledby="demo-h">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 id="demo-h" className="text-sm font-semibold">Try a demo account</h2>
-          <p className="text-xs text-muted">Password <code className="rounded-md border border-line bg-white px-1.5 py-0.5 font-mono text-[11px] text-ink">{PASSWORD}</code></p>
+          <h2 id="demo-h" className="text-sm font-semibold">Demo accounts for judges</h2>
+          <p className="text-xs text-muted">Tap a row to fill the form</p>
         </div>
-        <div className="mt-3.5 space-y-3">
+        <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm">
+          <span className="font-medium">Password for every account:</span>
+          <code className="rounded-md bg-brand-soft px-2 py-0.5 font-mono text-[13px] font-semibold text-brand-dark select-all">{PASSWORD}</code>
+        </p>
+        <div className="mt-3 space-y-3">
           {DEMO.map((g) => (
-            <div key={g.group} className="flex flex-col gap-1.5">
-              <p className="text-xs text-muted">{g.group}</p>
-              <div className="flex flex-wrap gap-1.5">
+            <div key={g.group}>
+              <p className="mb-1.5 text-xs font-medium text-muted">{g.group}</p>
+              <ul className="overflow-hidden rounded-xl border border-line bg-white">
                 {g.items.map((i) => {
                   const on = email === i.u + DOMAIN;
                   return (
-                    <button
-                      key={i.u} type="button"
-                      onClick={() => { setEmail(i.u + DOMAIN); setPassword(PASSWORD); setError(''); requestAnimationFrame(() => submitRef.current?.focus({ preventScroll: true })); }}
-                      aria-pressed={on}
-                      className={`press flex min-h-11 items-center gap-2 rounded-full border py-1 pl-1.5 pr-4 text-sm font-medium ${on ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink hover:border-brand/50'}`}
-                      title={i.u + DOMAIN}
-                    >
-                      <span aria-hidden="true" className={`grid size-8 place-items-center rounded-full text-xs font-semibold transition-colors ${on ? 'bg-white/20 text-white' : 'bg-brand-soft text-brand-dark'}`}>
-                        {i.n.replace('Dr. ', '')[0]}
-                      </span>
-                      {i.n}
-                    </button>
+                    <li key={i.u} className="border-b border-line last:border-b-0">
+                      <button
+                        type="button"
+                        onClick={() => { setEmail(i.u + DOMAIN); setPassword(PASSWORD); setError(''); requestAnimationFrame(() => submitRef.current?.focus({ preventScroll: true })); }}
+                        aria-pressed={on}
+                        aria-label={`Use ${i.n}: ${i.u + DOMAIN}, password ${PASSWORD}`}
+                        className={`press flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-left text-sm transition-colors ${on ? 'bg-brand text-white' : 'hover:bg-sunken'}`}
+                      >
+                        <span className="flex items-center gap-2 font-medium">
+                          <span aria-hidden="true" className={`grid size-7 place-items-center rounded-full text-xs font-semibold ${on ? 'bg-white/20 text-white' : 'bg-brand-soft text-brand-dark'}`}>
+                            {i.n.replace('Dr. ', '')[0]}
+                          </span>
+                          {i.n}
+                        </span>
+                        <span className={`font-mono text-[12.5px] ${on ? 'text-white/90' : 'text-muted'}`}>{i.u + DOMAIN}</span>
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </div>
           ))}
         </div>
