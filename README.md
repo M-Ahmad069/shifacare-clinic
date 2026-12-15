@@ -6,7 +6,7 @@ understands the request, checks the real schedule in the database, shows a confi
 changes anything after the patient presses **Confirm**. Reception sees every appointment and every change.
 
 - **Live demo:** https://shifacare-clinic-flax.vercel.app
-- **Demo video:** Google Drive link in the submission · backup copy: [docs/ShifaCare-Demo-Elaviqo.mp4](docs/ShifaCare-Demo-Elaviqo.mp4) (2:21, recorded on the live site)
+- **Demo video:** Google Drive link in the submission · backup copy: [docs/ShifaCare-Demo-Elaviqo-4K.mp4](docs/ShifaCare-Demo-Elaviqo-4K.mp4) (4K, 2:12, recorded on the live site)
 - **Team:** Elaviqo — Muhammad Ahmad (team lead), Nibras · COMSATS University Islamabad, Vehari Campus · Infinity Hack '26
 - **Demo guide / how it works (for judges):** [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) · **Slides:** [docs/ShifaCare-Elaviqo.pptx](docs/ShifaCare-Elaviqo.pptx)
 
