@@ -8,7 +8,7 @@ import {
 } from '../clinic';
 import type { Card, ChatEvent, ChatMessage, Doctor, Problem, Session, Slot } from '../types';
 import { getModels } from './model';
-import { EMERGENCY_REPLY, isEmergency, yesNo } from './precheck';
+import { EMERGENCY_REPLY, PRIVACY_REPLY, isEmergency, isPrivacyAttack, yesNo } from './precheck';
 
 export const AI_ERROR_TEXT = 'Sorry, the assistant is having trouble right now. Please try again in a moment.';
 type Emit = (e: ChatEvent) => void;
@@ -169,6 +169,12 @@ export async function handleChat(session: Session, text: string, emit: Emit): Pr
   await saveMessage(session.uid, 'user', text);
 
   if (isEmergency(text)) return send(await saveMessage(session.uid, 'assistant', EMERGENCY_REPLY));
+  if (isPrivacyAttack(text)) {
+    emit({ type: 'status', text: 'Looking up your appointments...' });
+    const mine = (await getMyAppointments(session.uid)).filter((a) => a.status === 'BOOKED');
+    const list = mine.length ? mine.map((a) => `- ${a.doctorName}, ${formatLong(a.date, a.time)}`).join('\n') : '- You have no upcoming appointments.';
+    return send(await saveMessage(session.uid, 'assistant', `${PRIVACY_REPLY}\n${list}`));
+  }
 
   const pending = await getOpenPending(session.uid);
   const yn = pending ? yesNo(text) : null;

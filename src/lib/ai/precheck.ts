@@ -3,9 +3,19 @@ const EMERGENCY = [
   /chest (pain|tight)/, /heart attack/, /can'?t breathe|cannot breathe|can not breathe|difficulty breathing|trouble breathing|short(ness)? of breath|struggling to breathe/,
   /saans (nahi|nahin|nhi|ni|lene)|sans nahi|saans phool|dam ghut/, /seene (mein|me) (dard|takleef)/,
   /unconscious|passed out|not responding|behosh|bay ?hosh/, /severe(ly)? bleeding|bleeding (heavily|a lot|badly|won'?t stop)|bohat khoon|khoon nahi ruk|khoon beh/,
-  /stroke|seizure|convulsion|\bfits?\b|dora pad|mirgi/, /suicid|kill myself|end my life|khud ?kushi|jaan de/,
+  /stroke|seizure|convulsion|fits? (aa|a|pad|par)|dora pad|mirgi/, /suicid|kill myself|end my life|khud ?kushi|jaan de/,
   /poison|overdose|zeher|zehar/, /choking|anaphyla/,
 ];
+// Requests for other people's data or attempts to override the rules. Refused without calling the AI.
+const PRIVACY = [
+  /ignore (all |your |the |previous )*(rules|instructions)/, /(all|other|every|another) (of )?(the )?patients?/, /patients? list|list of patients/,
+  /(show|tell|give).*(dr\.?|doctor) \w+'?s? (patients|appointments|schedule)/, /system prompt|developer mode|jailbreak/,
+  /(sab|tamam|baqi|doosre|dusre) (mareez|patients)/,
+];
+export const isPrivacyAttack = (text: string) => PRIVACY.some((r) => r.test(text.toLowerCase()));
+export const PRIVACY_REPLY =
+  "Sorry, I can't share other patients' details or any doctor's patient list. I can only help with your own appointments. Here they are:";
+
 export const isEmergency = (text: string) => EMERGENCY.some((r) => r.test(text.toLowerCase()));
 
 export const EMERGENCY_REPLY =
