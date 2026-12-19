@@ -1,44 +1,49 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surfaces */
-  --color-paper: #f4f0e6;      /* page */
-  --color-card: #fffdf8;       /* raised surface */
-  --color-sunken: #efe9da;     /* hover / pressed ghost */
-  --color-line: #ddd6c5;       /* hairlines */
-  --color-line-strong: #c9c1ae;/* inputs */
+  /* Dark "espresso" clinic theme. Surfaces step up in warmth, text is cream, accent is warm gold. */
+  --color-paper: #0e0c0a;      /* page */
+  --color-card: #161310;       /* raised surface */
+  --color-sunken: #201b17;     /* hover / pressed ghost */
+  --color-line: #2c2520;       /* hairlines */
+  --color-line-strong: #3e352d;/* inputs */
   /* Text (AA on paper and card) */
-  --color-ink: #1b2a27;        /* 13.1:1 */
-  --color-muted: #55645f;      /* 5.5:1 */
-  --color-subtle: #636f6b;     /* 4.6:1, placeholders + meta only */
-  /* Primary: deep clinic green */
-  --color-brand: #0e5c52;      /* white text 7.9:1 */
-  --color-brand-dark: #0a4640;
-  --color-brand-soft: #dcebe6;
-  /* Accent: warm clay, also the danger hue */
-  --color-clay: #b4532a;
-  --color-clay-dark: #96431f;
-  --color-clay-ink: #7d3414;   /* text on clay-soft */
-  --color-clay-soft: #f6e1d6;
+  --color-ink: #f1e9dc;        /* cream, 15:1 */
+  --color-muted: #b3a795;      /* 8:1 */
+  --color-subtle: #8f8474;     /* 5:1, placeholders + meta only */
+  /* Primary: warm gold accent. Text ON brand uses --color-on-brand (dark), never white. */
+  --color-brand: #c99a66;
+  --color-brand-dark: #e2bd8f; /* hover = lighter on dark */
+  --color-brand-soft: #2a2119; /* gold-tinted surface */
+  --color-on-brand: #120e0a;
+  /* Cream "primary button" like the reference: cream fill, dark text */
+  --color-cream: #efe6d6;
+  --color-cream-dark: #ffffff;
+  /* Accent: terracotta, also the danger hue */
+  --color-clay: #e08a6b;
+  --color-clay-dark: #f0a283;
+  --color-clay-ink: #f3b8a1;   /* text on clay-soft */
+  --color-clay-soft: #2e1b14;
   /* Status */
-  --color-ok: #1f6b3a;
-  --color-ok-bright: #3f9a77;
-  --color-ok-soft: #dcefe0;
-  --color-warn: #7a5a00;       /* text on warn-soft */
-  --color-warn-soft: #f8ecc8;
-  --color-danger: #b4532a;
-  --color-danger-soft: #f6e1d6;
-  --color-inactive: #66746e;   /* closed card header, white text 4.9:1 */
-  --color-focus: #b4532a;
+  --color-ok: #8fd0a6;
+  --color-ok-bright: #5fb585;
+  --color-ok-soft: #14261b;
+  --color-warn: #ecc873;
+  --color-warn-soft: #2a2312;
+  --color-danger: #e08a6b;
+  --color-danger-soft: #2e1b14;
+  --color-inactive: #4a423a;
+  --color-focus: #c99a66;
 
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Radii use Tailwind's scale: controls rounded-xl (.75rem), cards rounded-2xl (1rem), chips rounded-full. */
 
-  --shadow-xs: 0 1px 2px rgb(27 42 39 / .06);
-  --shadow-sm: 0 1px 2px rgb(27 42 39 / .05), 0 2px 8px -2px rgb(27 42 39 / .06);
-  --shadow-md: 0 2px 4px rgb(27 42 39 / .04), 0 12px 28px -12px rgb(14 92 82 / .28);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .35), 0 4px 14px -4px rgb(0 0 0 / .5);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / .35), 0 24px 48px -20px rgb(0 0 0 / .7);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -47,8 +52,8 @@
 html { background: var(--color-paper); }
 body {
   background:
-    radial-gradient(60rem 30rem at 85% -10%, #e3efe9 0%, transparent 60%),
-    radial-gradient(50rem 28rem at -10% 105%, #f1e2d4 0%, transparent 60%),
+    radial-gradient(70rem 40rem at 80% -10%, rgb(201 154 102 / .10) 0%, transparent 60%),
+    radial-gradient(50rem 30rem at -10% 110%, rgb(224 138 107 / .06) 0%, transparent 60%),
     var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -57,7 +62,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 /* Fraunces: true optical sizes + a little softness so the serif reads warm, not bookish. */
-.font-display { font-optical-sizing: auto; font-variation-settings: "SOFT" 50; }
+.font-display { letter-spacing: -0.025em; }
+/* "§ 01 · Label" eyebrow used across the site */
+.eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--color-brand); }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 .tabular-nums, time { font-variant-numeric: tabular-nums; }
@@ -71,7 +78,8 @@ p { text-wrap: pretty; }
 
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
 button, [role=button] { touch-action: manipulation; }
-::selection { background: var(--color-brand-soft); color: var(--color-ink); }
+::selection { background: var(--color-brand); color: var(--color-on-brand); }
+html { color-scheme: dark; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
